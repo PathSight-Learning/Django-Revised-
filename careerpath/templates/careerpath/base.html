@@ -2,10 +2,13 @@
 <!DOCTYPE html>
 <html>
 <head>
+    {% load static %}
     <title>{% block title %}Career Path{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'careerpath/site.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-<body>
-    <header><h1>Career Info</h1></header>
+<body class="bg-app">
+    <header><h1>PathSight Careers</h1></header>
     <main>
         {% block content %}{% endblock %}
     </main>

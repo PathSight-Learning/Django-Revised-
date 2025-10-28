@@ -1,0 +1,85 @@
+{% extends "assessments/base.html" %}
+{% block content %}
+  <h2>Results</h2>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="p-3 bg-white border rounded">
+        <h5 class="mb-3">Career Path</h5>
+        <p class="fs-5"><strong>{{ winning_path }}</strong></p>
+        <h5 class="mb-3">Recommended Subfield</h5>
+        <p class="fs-5"><strong>{{ winning_subfield }}</strong></p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 bg-white border rounded">
+        <h6 class="mb-3">Stage 1 Score Breakdown</h6>
+        {% if stage1_bars %}
+          {% for row in stage1_bars %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between small">
+                <span>{{ row.name }}</span>
+                <span>{{ row.pct }}% ({{ row.score }})</span>
+              </div>
+              <div class="progress" role="progressbar" aria-label="{{ row.name }}"
+                   aria-valuenow="{{ row.pct|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100"
+                   style="height: 12px;">
+                <div class="progress-bar" data-pct="{{ row.pct }}"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">No data</p>
+        {% endif %}
+    
+        <h6 class="mt-4 mb-3">Path Refinement (added from subfield answers)</h6>
+        {% if refine_bars %}
+          {% for row in refine_bars %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between small">
+                <span>{{ row.name }}</span>
+                <span>{{ row.pct }}% (+{{ row.score }})</span>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-info" data-pct="{{ row.pct }}"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">No refinement data</p>
+        {% endif %}
+    
+        <h6 class="mt-4 mb-3">Subfield Scores</h6>
+        {% if sub_bars %}
+          {% for row in sub_bars %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between small">
+                <span>{{ row.name }}</span>
+                <span>{{ row.pct }}% ({{ row.score }})</span>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-success" data-pct="{{ row.pct }}"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">No subfield data</p>
+        {% endif %}
+      </div>
+    </div>        
+  </div>
+  <div class="mt-4">
+    <a class="btn btn-outline-secondary" href="{% url 'assessments:start' %}">Start New Assessment</a>
+  </div>
+  <script>
+  (function () {
+    var bars = document.querySelectorAll('.progress-bar[data-pct]');
+    for (var i = 0; i < bars.length; i++) {
+      var el = bars[i];
+      var pct = parseFloat(el.getAttribute('data-pct')) || 0;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      el.style.width = pct + '%';
+    }
+  })();
+  </script>
+{% endblock %}

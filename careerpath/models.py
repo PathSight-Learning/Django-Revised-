@@ -4,6 +4,9 @@ class Field(models.Model):
     name = models.CharField(max_length=255, unique=True)
     focus = models.TextField()
 
+    def __str__(self):
+        return self.name
+
 class Subfield(models.Model):
     name = models.CharField(max_length=255, unique=True)
     field = models.ForeignKey(Field, related_name='subfields', on_delete=models.CASCADE)
@@ -18,6 +21,7 @@ class Skill(models.Model):
 
 class JobExample(models.Model):
     field = models.ForeignKey(Field, related_name='jobs', on_delete=models.CASCADE)
+    subfield = models.ForeignKey(Subfield, related_name='jobs', on_delete=models.CASCADE, null=True, blank=True)
     title = models.CharField(max_length=255)
     description = models.TextField()
     key_skills = models.ManyToManyField(Skill, related_name='job_examples')

@@ -1,0 +1,45 @@
+{% extends "assessments/base.html" %}
+{% block title %}Stage 1 · CS Career Assessment{% endblock %}
+
+{% block content %}
+  <div class="mb-3">
+    <h3 class="mb-2">Stage 1 — General Questions</h3>
+    <p class="text-muted mb-0">Answer the questions below. For multi-select questions, choose up to two options.</p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% for field in form %}
+      <div class="question">
+        <div class="q-label">{{ field.label }}</div>
+
+        {% if field|length > 0 %}
+          <!-- Render radio/checkbox choices one by one for styling -->
+          <div class="options">
+            {% for subwidget in field %}
+              <label class="option">
+                {{ subwidget.tag }}
+                <span>{{ subwidget.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <!-- Fallback for non-choice fields, if any -->
+          {{ field }}
+        {% endif %}
+
+        {% if field.errors %}
+          <div class="text-danger small mt-1">
+            {% for err in field.errors %}{{ err }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="actions">
+      <a class="btn btn-outline-secondary" href="{% url 'assessments:start' %}">Start Over</a>
+      <button class="btn btn-brand">Continue</button>
+    </div>
+  </form>
+{% endblock %}

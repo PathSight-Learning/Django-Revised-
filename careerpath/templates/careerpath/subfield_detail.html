@@ -79,48 +79,48 @@
         <div class="content-section">
             <h2>Job Examples</h2>
             <div class="job-examples">
-                {% for job in subfield.jobexample_set.all %}
+                {% for job in jobs %}
                 <div class="job-card">
                     <h3>{{ job.title }}</h3>
                     <p>{{ job.description }}</p>
                     
-                    {% if job.skills.all %}
                     <div class="skills-section">
                         <h4>Key Skills:</h4>
                         <div class="skill-tags">
-                            {% for skill in job.skills.all %}
+                            {% for skill in job.key_skills.all %}
                             <span class="skill-tag">{{ skill.name }}</span>
+                            {% empty %}
+                            <span class="skill-tag">Coming soon</span>
                             {% endfor %}
                         </div>
                     </div>
-                    {% endif %}
                     
-                    {% if job.learningresource_set.all %}
                     <div class="resources-section">
                         <h4>Learning Resources:</h4>
                         <ul class="resource-list">
-                            {% for resource in job.learningresource_set.all %}
+                            {% for resource in job.learning_resources.all %}
                             <li>
                                 <a href="{{ resource.url }}" target="_blank" rel="noopener">
                                     <i class="fas fa-external-link-alt"></i>
                                     {{ resource.name }}
                                 </a>
                             </li>
+                            {% empty %}
+                            <li>Resources coming soon</li>
                             {% endfor %}
                         </ul>
                     </div>
-                    {% endif %}
                     
-                    {% if job.realworldproject_set.all %}
                     <div class="projects-section">
                         <h4>Real-World Projects:</h4>
                         <ul class="project-list">
-                            {% for project in job.realworldproject_set.all %}
+                            {% for project in job.real_world_projects.all %}
                             <li>{{ project.name }}</li>
+                            {% empty %}
+                                <li>Projects coming soon</li>
                             {% endfor %}
                         </ul>
                     </div>
-                    {% endif %}
                 </div>
                 {% empty %}
                 <div class="no-jobs">
@@ -134,10 +134,10 @@
         <div class="content-section">
             <h2>Key Skills & Technologies</h2>
             <div class="skills-overview">
-                {% for skill in subfield.skill_set.all %}
-                <span class="skill-tag large">{{ skill.name }}</span>
+                {% for s in subfield.key_tools_skills %}
+                <span class="skill-tag large">{{ s }}</span>
                 {% empty %}
-                <p>Skills information coming soon...</p>
+                    <p>Skills information coming soon...</p>
                 {% endfor %}
             </div>
         </div>

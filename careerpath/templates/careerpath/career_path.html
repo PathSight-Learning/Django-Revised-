@@ -6,9 +6,9 @@
     <div class="header-content">
         <div class="logo">PathSight</div>
         <nav class="nav-links">
-            <a href="#">Paths</a>
-            <a href="#">Resources</a>
-            <a href="#">Community</a>
+            <a href="#paths">Paths</a>
+            <a href="https://pathsight.app/">Learn More</a>
+            <a href="https://www.linkedin.com/company/pathsight-learning/">Contact</a>
         </nav>
         <div class="header-actions">
             <i class="fas fa-search"></i>
@@ -25,10 +25,10 @@
             <h1>Discover Your Perfect Tech Career Path</h1>
             <p>Take our comprehensive assessment or describe your dream job to get personalized career recommendations.</p>
             <div class="hero-buttons">
-                <button class="btn btn-primary">
+                <a class="btn btn-primary" href="{% url 'assessments:start' %}">
                     <span>Start Assessment</span>
                     <i class="fas fa-arrow-right"></i>
-                </button>
+                </a>
                 <button class="btn btn-secondary">
                     <span>Describe Your Dream Job</span>
                     <i class="fas fa-comment"></i>
@@ -63,8 +63,14 @@
     </div>
 </section>
 
+<!-- AI Results -->
+<section id="ai-results" class="container" style="display:none; padding:2rem 0;">
+    <h2 style="margin-bottom:1rem;">Your AI-Matched Paths</h2>
+    <div id="ai-cards" class="fields-grid"></div>
+</section>
+
 <!-- Career Paths Section -->
-<section class="career-paths">
+<section id="paths" class="career-paths">
     <div class="container">
         <h2>Career Paths</h2>
         
@@ -141,25 +147,29 @@
                             <div class="job-titles">
                                 <strong>Common Jobs:</strong>
                                 <ul>
-                                    {% for job in subfield.jobexample_set.all|slice:":3" %}
-                                        <li>{{ job.title }}</li>
-                                    {% empty %}
+                                    {% if subfield.common_job_titles %}
+                                        {% for title in subfield.common_job_titles|slice:":3" %}
+                                            <li>{{ title }}</li>
+                                        {% endfor %}
+                                    {% else %}
                                         <li>Developer</li>
                                         <li>Engineer</li>
                                         <li>Specialist</li>
-                                    {% endfor %}
+                                    {% endif %}
                                 </ul>
                             </div>
                             <div class="skills">
                                 <strong>Key Skills:</strong>
                                 <div class="skill-tags">
-                                    {% for skill in subfield.skill_set.all|slice:":4" %}
-                                        <span class="skill-tag">{{ skill.name }}</span>
-                                    {% empty %}
+                                    {% if subfield.key_tools_skills %}
+                                        {% for skill in subfield.key_tools_skills|slice:":6" %}
+                                            <span class="skill-tag">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
                                         <span class="skill-tag">Programming</span>
                                         <span class="skill-tag">Problem Solving</span>
                                         <span class="skill-tag">Communication</span>
-                                    {% endfor %}
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
@@ -180,7 +190,7 @@
     <div class="container">
         <div class="footer-content">
             <div class="footer-section">
-                <h4>CareerPath</h4>
+                <h4>PathSight Career Paths</h4>
                 <p>Your guide to tech careers</p>
             </div>
             <div class="footer-section">
@@ -640,5 +650,105 @@ body {
     }
 }
 </style>
+
+<script>
+// --- CSRF helper (Django docs) ---
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+const CSRF = getCookie('csrftoken');
+
+// Helpful: base URL for subfield detail so we can link to it in JS.
+// We render a dummy "0" then replace it with the real id.
+const SUBFIELD_URL_BASE = "{% url 'careerpath:subfield_detail' 0 %}"; // -> ".../subfield/0/"
+
+// Endpoint created in views_ai.py
+const ENDPOINT = "{% url 'careerpath:ai_recommend' %}";
+
+const textEl = document.querySelector('.dream-job-input');
+const genBtn = document.querySelector('.generate-btn');
+const resultsSection = document.getElementById('ai-results');
+const cardsEl = document.getElementById('ai-cards');
+
+// Optional: make the “Describe Your Dream Job” hero button scroll to textbox
+document.querySelector('.btn.btn-secondary')?.addEventListener('click', () => {
+  textEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  textEl?.focus();
+});
+
+function cardHtml(m) {
+  const score = Math.round(m.score || 0);
+  const title = m.name_or_title;
+  const isSub = m.kind === 'subfield';
+  const link = isSub
+    ? SUBFIELD_URL_BASE.replace(/0\/?$/, `${m.id}/`)
+    : null;
+
+  const skills = (m.suggested_skills || []).slice(0, 8).map(s =>
+    `<span class="skill-tag">${s}</span>`
+  ).join('');
+
+  const projects = (m.suggested_projects || []).slice(0, 5).map(p =>
+    `<li>${p}</li>`
+  ).join('');
+
+  return `
+    <div class="field-panel">
+      <div class="field-header" style="border-bottom:none; margin-bottom:.5rem;">
+        <div class="field-icon"><i class="${isSub ? 'fas fa-layer-group' : 'fas fa-briefcase'}"></i></div>
+        <h3>${isSub ? 'Subfield' : 'Job'}: ${title}</h3>
+        <p class="field-focus">Match score: ${score}%</p>
+      </div>
+      <p style="color:#6b7280; margin-bottom:1rem;">${m.why}</p>
+      ${skills ? `<div class="skill-tags" style="margin-bottom:1rem;">${skills}</div>` : ''}
+      ${projects ? `<div><strong>Suggested Projects:</strong><ul class="job-titles" style="margin-top:.5rem;">${projects}</ul></div>` : ''}
+      ${link ? `<div style="margin-top:1rem;"><a class="btn btn-primary" href="${link}">View ${title}</a></div>` : ''}
+    </div>
+  `;
+}
+
+async function generate() {
+  const prompt = (textEl?.value || '').trim();
+  if (!prompt) { textEl?.focus(); return; }
+
+  genBtn.disabled = true;
+  const prev = genBtn.innerHTML;
+  genBtn.innerHTML = '<span>Generating…</span><i class="fas fa-spinner fa-spin"></i>';
+  resultsSection.style.display = 'block';
+  cardsEl.innerHTML = '<div class="field-panel">Thinking…</div>';
+
+  try {
+    const r = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF,
+      },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await r.json();
+
+    const matches = data.top_matches || [];
+    if (!matches.length) {
+      cardsEl.innerHTML = '<div class="field-panel">No matches yet—try adding skills, interests, or constraints.</div>';
+      return;
+    }
+    cardsEl.innerHTML = matches.map(cardHtml).join('');
+  } catch (e) {
+    cardsEl.innerHTML = `<div class="field-panel">Something went wrong. ${e?.message || ''}</div>`;
+  } finally {
+    genBtn.disabled = false;
+    genBtn.innerHTML = prev;
+  }
+}
+
+genBtn?.addEventListener('click', generate);
+// Ctrl+Enter to submit
+textEl?.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generate();
+});
+</script>
 
 {% endblock %}

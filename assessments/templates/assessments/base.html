@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CS Career Assessment{% endblock %}</title>
+
+  <!-- Icons & minimal CSS framework (optional) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* ====== shared look (mirrors your homepage) ====== */
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#333; background:#f8fafc; }
+
+    .container-xxl { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    .header { background:#fff; border-bottom:1px solid #e5e5e5; position: sticky; top:0; z-index: 100; }
+    .header-content { display:flex; justify-content:space-between; align-items:center; padding: 1rem 0; }
+    .logo { font-size:1.5rem; font-weight:700; color:#1e40af; }
+    .nav-links { display:flex; gap:2rem; }
+    .nav-links a { text-decoration:none; color:#666; font-weight:500; }
+    .nav-links a:hover { color:#1e40af; }
+    .header-actions { display:flex; align-items:center; gap:1rem; }
+    .profile-pic { width:32px; height:32px; border-radius:50%; background:#e5e5e5; }
+
+    /* Buttons */
+    .btn-brand { background:#3b82f6; color:#fff; border:none; border-radius:8px; font-weight:600; padding:.7rem 1.2rem; }
+    .btn-brand:hover { background:#2563eb; transform: translateY(-1px); }
+    .btn-ghost { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:8px; font-weight:600; }
+
+    /* Assessment hero */
+    .assessment-hero { background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; padding: 2.75rem 0; }
+    .assessment-hero h2 { margin:0; font-size:2rem; }
+    .stepper { display:flex; gap:.6rem; align-items:center; }
+    .dot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.5); }
+    .dot.active { background:#fff; }
+
+    /* Content wrapper */
+    .assessment-wrap { max-width: 980px; margin: 1.25rem auto 2rem; padding: 0 20px; }
+
+    /* Question cards */
+    .question { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:1rem; margin-bottom:.9rem; }
+    .q-label { font-weight:700; margin-bottom:.5rem; color:#1f2937; }
+    .options { display:grid; gap:.5rem; }
+    .option {
+      display:flex; gap:.6rem; align-items:flex-start; padding:.6rem .7rem;
+      background:#fff; border:1px solid #e5e7eb; border-radius:10px; cursor:pointer;
+      transition: box-shadow .15s, border-color .15s, transform .1s;
+    }
+    .option:hover { border-color:#3b82f6; box-shadow:0 6px 18px rgba(59,130,246,.12); transform: translateY(-1px); }
+    .option input[type=radio], .option input[type=checkbox] { margin-top:.2rem; }
+
+    .actions { display:flex; gap:.5rem; justify-content:flex-end; margin-top:1rem; }
+
+    /* Results bars */
+    .progress { background:#e5e7eb; border-radius:999px; overflow:hidden; height:12px; }
+    .progress-bar { background:#3b82f6; height:12px; }
+    .progress-bar.bg-info { background:#06b6d4; }
+    .progress-bar.bg-success { background:#10b981; }
+
+    @media (max-width: 768px) {
+      .header-content { flex-direction:column; gap:.7rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top header (same look as homepage) -->
+  <header class="header">
+    <div class="container-xxl header-content">
+      <div class="logo">PathSight</div>
+      <nav class="nav-links">
+        <a href="{% url 'careerpath:career_path' %}">Paths</a>
+        <a href="#">Resources</a>
+        <a href="#">Community</a>
+      </nav>
+      <div class="header-actions">
+        <i class="fas fa-search"></i>
+        <i class="fas fa-bell"></i>
+        <div class="profile-pic"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Gradient hero with simple stepper -->
+  <section class="assessment-hero">
+    <div class="container-xxl" style="display:flex; justify-content:space-between; align-items:center; gap:1.25rem;">
+      <h2>Computer Science Career Assessment</h2>
+      <div class="stepper">
+        <div class="dot {% if request.resolver_match.url_name == 'stage1_uniform' %}active{% endif %}"></div>
+        <div class="dot {% if request.resolver_match.url_name == 'stage1_pathspecific' %}active{% endif %}"></div>
+        <div class="dot {% if request.resolver_match.url_name == 'stage2_subfields' %}active{% endif %}"></div>
+        <div class="dot {% if request.resolver_match.url_name == 'results' %}active{% endif %}"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="assessment-wrap">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
